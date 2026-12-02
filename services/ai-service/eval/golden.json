@@ -1,0 +1,14 @@
+[
+  {"q": "How long before pre-existing diseases are covered?", "match": "pre-existing.{0,250}(36|24|48) months|(36|24|48) months.{0,250}pre-existing"},
+  {"q": "What is the waiting period for pre-existing diseases?", "match": "pre-existing.{0,250}(36|24|48) months|(36|24|48) months.{0,250}pre-existing"},
+  {"q": "Can I cancel in the first month and get my money back?", "match": "free look"},
+  {"q": "Is there a cap on hospital room charges?", "match": "room rent"},
+  {"q": "Are claims in the first few weeks after buying paid?", "match": "(first|initial) (30|thirty) days|30 days (from|of) (the )?(first )?policy"},
+  {"q": "Is treatment taken at home covered?", "match": "domiciliary|home care|home treatment"},
+  {"q": "Do I get anything extra if I don't make a claim?", "match": "bonus|no claim|cumulative"},
+  {"q": "Are ayurveda and homeopathy treatments covered?", "match": "ayush"},
+  {"q": "Will the policy pay for an ambulance?", "match": "ambulance"},
+  {"q": "What happens if I pay my renewal premium late?", "match": "grace period"},
+  {"q": "Is cataract surgery covered from day one?", "match": "cataract"},
+  {"q": "Is cosmetic or plastic surgery excluded?", "match": "cosmetic|plastic surgery"}
+]

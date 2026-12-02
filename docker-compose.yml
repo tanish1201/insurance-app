@@ -1,0 +1,115 @@
+# Same file locally and on the Azure VM. Only `web` is published publicly (WEB_PORT).
+x-service: &service
+  restart: unless-stopped
+  environment: &env              # each service gets only the secrets it needs
+    REDIS_URL: redis://redis:6379/0
+    JWT_SECRET: ${JWT_SECRET}
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  postgres:
+    build: { context: infra, dockerfile: postgres.Dockerfile }   # postgres:16-alpine + pgvector
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  gateway:
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: gateway } }
+    environment: { <<: *env, PORT: 8000 }
+    ports: ["127.0.0.1:8080:8000"]   # debugging only; not reachable from outside the host
+
+  auth-service:
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: auth-service } }
+    environment:
+      <<: *env
+      PORT: 8001
+      DATABASE_URL: postgresql+psycopg://auth_user:${AUTH_DB_PASSWORD}@postgres:5432/auth_db
+
+  catalog-service:
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: catalog-service } }
+    environment:
+      <<: *env
+      PORT: 8002
+      DATABASE_URL: postgresql+psycopg://catalog_user:${CATALOG_DB_PASSWORD}@postgres:5432/catalog_db
+
+  cart-service:
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: cart-service } }
+    environment: { <<: *env, PORT: 8003 }
+
+  order-service:
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: order-service } }
+    environment:
+      <<: *env
+      PORT: 8004
+      DATABASE_URL: postgresql+psycopg://order_user:${ORDER_DB_PASSWORD}@postgres:5432/order_db
+
+  payment-service:
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: payment-service } }
+    environment:
+      <<: *env
+      PORT: 8005
+      DATABASE_URL: postgresql+psycopg://payment_user:${PAYMENT_DB_PASSWORD}@postgres:5432/payment_db
+
+  notification-service:
+    <<: *service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: notification-service } }
+    environment:
+      <<: *env
+      PORT: 8006
+      DATABASE_URL: postgresql+psycopg://notification_user:${NOTIFICATION_DB_PASSWORD}@postgres:5432/notification_db
+
+  ai-service:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args: { SERVICE: ai-service, EXTRA_PIP: "fastembed==0.9.1" }   # local embedding model for RAG
+    mem_limit: 1g
+    environment:
+      <<: *env
+      PORT: 8007
+      DATABASE_URL: postgresql+psycopg://knowledge_user:${KNOWLEDGE_DB_PASSWORD}@postgres:5432/knowledge_db
+      LLM_BASE_URL: ${LLM_BASE_URL}
+      LLM_API_KEY: ${LLM_API_KEY}
+      LLM_MODEL: ${LLM_MODEL}
+      # Documents + RAG answers (doc Q&A, compare). Empty = use the LLM_* settings above.
+      LLM_DOCS_BASE_URL: ${LLM_DOCS_BASE_URL:-}
+      LLM_DOCS_API_KEY: ${LLM_DOCS_API_KEY:-}
+      LLM_DOCS_MODEL: ${LLM_DOCS_MODEL:-openai/gpt-oss-20b}
+      LLM_DOCS_TOKENS_PER_MINUTE: ${LLM_DOCS_TOKENS_PER_MINUTE:-6000}
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    environment:
+      GATEWAY_URL: http://gateway:8000
+    ports: ["${WEB_PORT:-3000}:3000"]
+    depends_on: [gateway]
+
+volumes:
+  pgdata:
+  redisdata:

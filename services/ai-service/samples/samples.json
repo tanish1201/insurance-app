@@ -1,0 +1,26 @@
+[
+  {
+    "id": "hdfc-optima-secure",
+    "title": "my: Optima Secure — Policy Wording",
+    "insurer": "HDFC ERGO General Insurance",
+    "source_url": "https://www.hdfcergo.com/docs/default-source/downloads/policy-wordings/health/optima-secure-revision-pw.pdf",
+    "pages": 53,
+    "size_kb": 611
+  },
+  {
+    "id": "care-supreme",
+    "title": "Care Supreme — Policy Terms & Conditions",
+    "insurer": "Care Health Insurance",
+    "source_url": "https://cms.careinsurance.com/cms/public/uploads/download_center/care-supreme---policy-terms-and-conditions.pdf",
+    "pages": 45,
+    "size_kb": 1753
+  },
+  {
+    "id": "niva-reassure-2",
+    "title": "ReAssure 2.0 — Policy Wordings",
+    "insurer": "Niva Bupa Health Insurance",
+    "source_url": "https://transactions.nivabupa.com/pages/doc/policy_wording/ReAssure-2.0-Policy-Wording.pdf",
+    "pages": 34,
+    "size_kb": 655
+  }
+]
